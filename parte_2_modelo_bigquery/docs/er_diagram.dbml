@@ -1,0 +1,70 @@
+Table customers {
+  customer_id INT64 [pk]
+  first_name STRING [not null]
+  last_name STRING [not null]
+  email STRING [not null, unique]
+  phone STRING
+  country STRING [not null]
+  city STRING [not null]
+  acquisition_channel STRING [not null]
+  registration_date DATE [not null]
+}
+Table categories {
+  category_id INT64 [pk]
+  category_name STRING [not null, unique]
+  description STRING [not null]
+}
+Table products {
+  product_id INT64 [pk]
+  category_id INT64 [not null]
+  product_name STRING [not null]
+  brand STRING [not null]
+  price NUMERIC [not null]
+  cost NUMERIC [not null]
+  stock INT64 [not null]
+  is_active BOOL [not null]
+}
+Ref: products.category_id > categories.category_id
+
+Table orders {
+  order_id INT64 [pk]
+  customer_id INT64 [not null]
+  order_date TIMESTAMP [not null]
+  status STRING [not null]
+  shipping_address STRING [not null]
+  shipping_city STRING [not null]
+  shipping_country STRING [not null]
+  postal_code STRING [not null]
+  shipping_date TIMESTAMP
+  delivery_date TIMESTAMP
+}
+Ref: orders.customer_id > customers.customer_id
+
+Table order_items {
+  order_item_id INT64 [pk]
+  order_id INT64 [not null]
+  product_id INT64 [not null]
+  quantity INT64 [not null]
+  unit_price NUMERIC [not null]
+  unit_cost NUMERIC [not null]
+  discount NUMERIC [not null, default: 0]
+}
+Ref: order_items.order_id > orders.order_id
+Ref: order_items.product_id > products.product_id
+Table payments {
+  payment_id INT64 [pk]
+  order_id INT64 [not null, unique]
+  payment_method STRING [not null]
+  payment_status STRING [not null]
+  amount NUMERIC [not null]
+  payment_date TIMESTAMP
+}
+Ref: orders.order_id - payments.order_id
+Table reviews {
+  review_id INT64 [pk]
+  order_item_id INT64 [not null, unique]
+  rating INT64 [not null]
+  comment STRING
+  review_date TIMESTAMP [not null]
+}
+Ref: order_items.order_item_id - reviews.order_item_id
